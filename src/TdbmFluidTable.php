@@ -175,6 +175,7 @@ class TdbmFluidTable
     }
 
     /**
+     * @deprecated
      * @param string $annotation
      * @param mixed $content
      * @param bool $replaceExisting
@@ -187,9 +188,38 @@ class TdbmFluidTable
         return $this;
     }
 
+    /**
+     * @param string $attribute
+     * @param mixed $content
+     * @param bool $replaceExisting
+     * @return TdbmFluidTable
+     */
+    public function addAttribute(string $attribute, $content = null, bool $replaceExisting = true, bool $explicitNull = false): self
+    {
+        $comment = $this->getComment()->addAttribute($attribute, $content, $replaceExisting, $explicitNull);
+        $this->saveComment($comment);
+        return $this;
+    }
+
+    /**
+     * @deprecated
+     * @param string $annotation
+     * @return $this
+     */
     public function removeAnnotation(string $annotation): self
     {
         $comment = $this->getComment()->removeAnnotation($annotation);
+        $this->saveComment($comment);
+        return $this;
+    }
+
+    /**
+     * @param string $attribute
+     * @return $this
+     */
+    public function removeAttribute(string $attribute): self
+    {
+        $comment = $this->getComment()->removeAttribute($attribute);
         $this->saveComment($comment);
         return $this;
     }

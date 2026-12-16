@@ -76,7 +76,7 @@ class TdbmFluidColumnOptions
     public function autoIncrement(): self
     {
         $this->fluidColumnOptions->autoIncrement();
-        $this->addAnnotation('Autoincrement');
+        $this->addAttribute('Autoincrement');
         return $this;
     }
 
@@ -115,19 +115,19 @@ class TdbmFluidColumnOptions
 
     public function protectedGetter(): self
     {
-        $this->addAnnotation('TheCodingMachine\\TDBM\\Utils\\Annotation\\ProtectedGetter');
+        $this->addAttribute('TheCodingMachine\\TDBM\\Utils\\Attribute\\ProtectedGetter');
         return $this;
     }
 
     public function protectedSetter(): self
     {
-        $this->addAnnotation('TheCodingMachine\\TDBM\\Utils\\Annotation\\ProtectedSetter');
+        $this->addAttribute('TheCodingMachine\\TDBM\\Utils\\Attribute\\ProtectedSetter');
         return $this;
     }
 
     public function protectedOneToMany(): self
     {
-        $this->addAnnotation('TheCodingMachine\\TDBM\\Utils\\Annotation\\ProtectedOneToMany');
+        $this->addAttribute('TheCodingMachine\\TDBM\\Utils\\Attribute\\ProtectedOneToMany');
         return $this;
     }
 
@@ -145,6 +145,7 @@ class TdbmFluidColumnOptions
     }
 
     /**
+     * @deprecated
      * @param string $annotation
      * @param mixed $content
      * @param bool $replaceExisting
@@ -157,9 +158,32 @@ class TdbmFluidColumnOptions
         return $this;
     }
 
+    /**
+     * @param string $attribute
+     * @param mixed $content
+     * @param bool $replaceExisting
+     * @return TdbmFluidColumnOptions
+     */
+    public function addAttribute(string $attribute, $content = null, bool $replaceExisting = true, bool $explicitNull = false): self
+    {
+        $comment = $this->getComment()->addAttribute($attribute, $content, $replaceExisting, $explicitNull);
+        $this->saveComment($comment);
+        return $this;
+    }
+
+    /**
+     * @deprecated
+     */
     public function removeAnnotation(string $annotation): self
     {
         $comment = $this->getComment()->removeAnnotation($annotation);
+        $this->saveComment($comment);
+        return $this;
+    }
+
+    public function removeAttribute(string $attribute): self
+    {
+        $comment = $this->getComment()->removeAttribute($attribute);
         $this->saveComment($comment);
         return $this;
     }

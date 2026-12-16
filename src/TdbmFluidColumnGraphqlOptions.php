@@ -33,7 +33,7 @@ class TdbmFluidColumnGraphqlOptions
     {
         $this->tdbmFluidColumnOptions = $tdbmFluidColumnOptions;
         $this->fluidColumn = $fluidColumn;
-        if (!$this->getComment()->hasAnnotation('TheCodingMachine\\GraphQLite\\Annotations\\Field')) {
+        if (!$this->getComment()->hasAttribute('TheCodingMachine\\GraphQLite\\Annotations\\Field')) {
             $this->generateFieldAnnotation();
         }
     }
@@ -59,6 +59,9 @@ class TdbmFluidColumnGraphqlOptions
         return $this;
     }
 
+    /**
+     * @deprecated
+     */
     private function generateFieldAnnotation(): void
     {
         $outputType = null;
@@ -92,32 +95,69 @@ class TdbmFluidColumnGraphqlOptions
         if (empty($parameters)) {
             $parameters = null;
         }
-        $this->addAnnotation('TheCodingMachine\\GraphQLite\\Annotations\\Field', $parameters);
+        $this->addAttribute('TheCodingMachine\\GraphQLite\\Annotations\\Field', $parameters);
+    }
+
+    private function generateFieldAttribute(): void
+    {
+        $outputType = null;
+        if ($this->outputType !== null) {
+            $outputType = $this->outputType;
+        } elseif ($this->fluidColumn->getDbalColumn()->getType() === Type::getType(Types::GUID)) {
+            // are we part of a foreign key or not?
+            $fks = $this->tdbmFluidColumnOptions->then()->getDbalTable()->getForeignKeys();
+            $isPartOfFk = false;
+            foreach ($fks as $fk) {
+                if (in_array($this->fluidColumn->getDbalColumn()->getName(), $fk->getUnquotedLocalColumns(), true) === true) {
+                    $isPartOfFk = true;
+                    break;
+                }
+            }
+            if ($isPartOfFk === false) {
+                $outputType = 'ID';
+            }
+        } else {
+            // If the column is the primary key, let's add an ID type
+            $pk = $this->tdbmFluidColumnOptions->then()->getDbalTable()->getPrimaryKey();
+            if ($pk !== null && $pk->getUnquotedColumns() === [$this->fluidColumn->getDbalColumn()->getName()]) {
+                $outputType = 'ID';
+            }
+        }
+
+        $parameters = array_filter([
+            'name' => $this->name,
+            'outputType' => $outputType
+        ]);
+        if (empty($parameters)) {
+            $parameters = null;
+        }
+        $this->addAttribute('TheCodingMachine\\GraphQLite\\Annotations\\Field', $parameters);
     }
 
     public function logged(bool $mustBeLogged = true): self
     {
         if ($mustBeLogged) {
-            $this->addAnnotation('TheCodingMachine\\GraphQLite\\Annotations\\Logged');
+            $this->addAttribute('TheCodingMachine\\GraphQLite\\Annotations\\Logged');
         } else {
-            $this->removeAnnotation('TheCodingMachine\\GraphQLite\\Annotations\\Logged');
+            $this->removeAttribute('TheCodingMachine\\GraphQLite\\Annotations\\Logged');
         }
         return $this;
     }
 
     public function right(string $rightName): self
     {
-        $this->addAnnotation('TheCodingMachine\\GraphQLite\\Annotations\\Right', ['name'=>$rightName]);
+        $this->addAttribute('TheCodingMachine\\GraphQLite\\Annotations\\Right', ['name'=>$rightName]);
         return $this;
     }
 
     public function failWith($value): self
     {
-        $this->addAnnotation('TheCodingMachine\\GraphQLite\\Annotations\\FailWith', $value, true, true);
+        $this->addAttribute('TheCodingMachine\\GraphQLite\\Annotations\\FailWith', $value, true, true);
         return $this;
     }
 
     /**
+     * @deprecated
      * @param string $annotation
      * @param mixed $content
      * @param bool $replaceExisting
@@ -129,9 +169,29 @@ class TdbmFluidColumnGraphqlOptions
         return $this;
     }
 
+    /**
+     * @param mixed $content
+     * @param bool $replaceExisting
+     * @return TdbmFluidColumnGraphqlOptions
+     */
+    public function addAttribute(string $attribute, $content = null, bool $replaceExisting = true, bool $explicitNull = false): self
+    {
+        $this->tdbmFluidColumnOptions->addAttribute($attribute, $content, $replaceExisting, $explicitNull);
+        return $this;
+    }
+
+    /**
+     * @deprecated
+     */
     public function removeAnnotation(string $annotation): self
     {
         $this->tdbmFluidColumnOptions->removeAnnotation($annotation);
+        return $this;
+    }
+
+    public function removeAttribute(string $attribute): self
+    {
+        $this->tdbmFluidColumnOptions->removeAttribute($attribute);
         return $this;
     }
 

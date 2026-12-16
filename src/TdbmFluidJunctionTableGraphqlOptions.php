@@ -27,26 +27,27 @@ class TdbmFluidJunctionTableGraphqlOptions
     public function logged(bool $mustBeLogged = true): self
     {
         if ($mustBeLogged) {
-            $this->addAnnotation('TheCodingMachine\\GraphQLite\\Annotations\\Logged');
+            $this->addAttribute('TheCodingMachine\\GraphQLite\\Annotations\\Logged');
         } else {
-            $this->removeAnnotation('TheCodingMachine\\GraphQLite\\Annotations\\Logged');
+            $this->removeAttribute('TheCodingMachine\\GraphQLite\\Annotations\\Logged');
         }
         return $this;
     }
 
     public function right(string $rightName): self
     {
-        $this->addAnnotation('TheCodingMachine\\GraphQLite\\Annotations\\Right', ['name'=>$rightName]);
+        $this->addAttribute('TheCodingMachine\\GraphQLite\\Annotations\\Right', ['name'=>$rightName]);
         return $this;
     }
 
     public function failWith($value): self
     {
-        $this->addAnnotation('TheCodingMachine\\GraphQLite\\Annotations\\FailWith', $value, true, true);
+        $this->addAttribute('TheCodingMachine\\GraphQLite\\Annotations\\FailWith', $value, true, true);
         return $this;
     }
 
     /**
+     * @deprecated
      * @param string $annotation
      * @param mixed $content
      * @param bool $replaceExisting
@@ -58,9 +59,30 @@ class TdbmFluidJunctionTableGraphqlOptions
         return $this;
     }
 
+    /**
+     * @param string $attribute
+     * @param mixed $content
+     * @param bool $replaceExisting
+     * @return TdbmFluidJunctionTableGraphqlOptions
+     */
+    public function addAttribute(string $attribute, $content = null, bool $replaceExisting = true, bool $explicitNull = false): self
+    {
+        $this->tdbmFluidTable->addAttribute($attribute, $content, $replaceExisting, $explicitNull);
+        return $this;
+    }
+
+    /**
+     * @deprecated
+     */
     public function removeAnnotation(string $annotation): self
     {
         $this->tdbmFluidTable->removeAnnotation($annotation);
+        return $this;
+    }
+
+    public function removeAttribute(string $attribute): self
+    {
+        $this->tdbmFluidTable->removeAttribute($attribute);
         return $this;
     }
 

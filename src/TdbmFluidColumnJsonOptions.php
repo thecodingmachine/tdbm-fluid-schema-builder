@@ -22,13 +22,13 @@ class TdbmFluidColumnJsonOptions
 
     public function key(string $name): self
     {
-        $this->addAnnotation('JsonKey', ['key' => $name]);
+        $this->addAttribute('JsonKey', ['key' => $name]);
         return $this;
     }
 
     public function datetimeFormat(string $format): self
     {
-        $this->addAnnotation('JsonFormat', ['date' => $format]);
+        $this->addAttribute('JsonFormat', ['date' => $format]);
         return $this;
     }
 
@@ -53,7 +53,7 @@ class TdbmFluidColumnJsonOptions
         if ($unit !== null) {
             $params['unit'] = $unit;
         }
-        $this->addAnnotation('JsonFormat', $params);
+        $this->addAttribute('JsonFormat', $params);
         return $this;
     }
 
@@ -62,7 +62,7 @@ class TdbmFluidColumnJsonOptions
      */
     public function formatUsingProperty(string $property): self
     {
-        $this->addAnnotation('JsonFormat', ['property' => $property]);
+        $this->addAttribute('JsonFormat', ['property' => $property]);
         return $this;
     }
 
@@ -71,35 +71,36 @@ class TdbmFluidColumnJsonOptions
      */
     public function formatUsingMethod(string $method): self
     {
-        $this->addAnnotation('JsonFormat', ['method' => $method]);
+        $this->addAttribute('JsonFormat', ['method' => $method]);
         return $this;
     }
 
     public function ignore(): self
     {
-        $this->addAnnotation('JsonIgnore');
+        $this->addAttribute('JsonIgnore');
         return $this;
     }
 
     public function include(): self
     {
-        $this->addAnnotation('JsonInclude');
+        $this->addAttribute('JsonInclude');
         return $this;
     }
 
     public function recursive(): self
     {
-        $this->addAnnotation('JsonRecursive');
+        $this->addAttribute('JsonRecursive');
         return $this;
     }
 
     public function collection(string $key): self
     {
-        $this->addAnnotation('JsonCollection', ['key' => $key]);
+        $this->addAttribute('JsonCollection', ['key' => $key]);
         return $this;
     }
 
     /**
+     * @deprecated
      * @param string $annotation
      * @param mixed $content
      * @param bool $replaceExisting
@@ -108,6 +109,18 @@ class TdbmFluidColumnJsonOptions
     public function addAnnotation(string $annotation, $content = null, bool $replaceExisting = true, bool $explicitNull = false): self
     {
         $this->tdbmFluidColumnOptions->addAnnotation($annotation, $content, $replaceExisting, $explicitNull);
+        return $this;
+    }
+
+    /**
+     * @param string $attribute
+     * @param mixed $content
+     * @param bool $replaceExisting
+     * @return TdbmFluidColumnGraphqlOptions
+     */
+    public function addAttribute(string $attribute, $content = null, bool $replaceExisting = true, bool $explicitNull = false): self
+    {
+        $this->tdbmFluidColumnOptions->addAttribute($attribute, $content, $replaceExisting, $explicitNull);
         return $this;
     }
 

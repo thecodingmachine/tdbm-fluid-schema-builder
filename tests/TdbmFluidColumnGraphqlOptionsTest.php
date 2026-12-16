@@ -24,18 +24,18 @@ class TdbmFluidColumnGraphqlOptionsTest extends TestCase
                        ->right('CAN_EDIT')
                        ->failWith(null);
 
-        $this->assertSame("\n@TheCodingMachine\GraphQLite\Annotations\Field(name = \"bar\")
-@TheCodingMachine\GraphQLite\Annotations\Logged
-@TheCodingMachine\GraphQLite\Annotations\Right(name = \"CAN_EDIT\")
-@TheCodingMachine\GraphQLite\Annotations\FailWith(null)", $schema->getTable('posts')->getColumn('foo')->getComment());
+        $this->assertSame("\n#[TheCodingMachine\\GraphQLite\\Annotations\\Field(name: 'bar')]
+#[TheCodingMachine\\GraphQLite\\Annotations\\Logged]
+#[TheCodingMachine\\GraphQLite\\Annotations\\Right(name: 'CAN_EDIT')]
+#[TheCodingMachine\\GraphQLite\\Annotations\\FailWith(null)]", $schema->getTable('posts')->getColumn('foo')->getComment());
 
         $graphqlOptions->logged(false)
             ->outputType('ID');
 
 
-        $this->assertSame("\n@TheCodingMachine\GraphQLite\Annotations\Right(name = \"CAN_EDIT\")
-@TheCodingMachine\GraphQLite\Annotations\FailWith(null)
-@TheCodingMachine\GraphQLite\Annotations\Field(name = \"bar\", outputType = \"ID\")", $schema->getTable('posts')->getColumn('foo')->getComment());
+        $this->assertSame("\n#[TheCodingMachine\\GraphQLite\\Annotations\\Right(name: 'CAN_EDIT')]
+#[TheCodingMachine\\GraphQLite\\Annotations\\FailWith(null)]
+#[TheCodingMachine\\GraphQLite\\Annotations\\Field(name: 'bar', outputType: 'ID')]", $schema->getTable('posts')->getColumn('foo')->getComment());
 
         $this->assertSame($columnOptions, $graphqlOptions->endGraphql());
 
@@ -45,17 +45,42 @@ class TdbmFluidColumnGraphqlOptionsTest extends TestCase
         $this->assertStringContainsString('@TheCodingMachine\GraphQLite\Annotations\Type', $schema->getTable('posts')->getOptions()['comment']);
 
         $idColumn = $posts->id()->graphqlField();
-        $this->assertStringContainsString('outputType = "ID"', $schema->getTable('posts')->getColumn('id')->getComment());
+        $this->assertStringContainsString("outputType: 'ID'", $schema->getTable('posts')->getColumn('id')->getComment());
 
         $users = $fluid->table('users');
         $uuidColumn = $users->uuid()->graphqlField();
-        $this->assertStringContainsString('outputType = "ID"', $schema->getTable('users')->getColumn('uuid')->getComment());
+        $this->assertStringContainsString("outputType: 'ID'", $schema->getTable('users')->getColumn('uuid')->getComment());
 
         $products = $fluid->table('products');
         $graphqlField = $products->uuid()
             ->column('user_id')->references('users')->graphqlField();
-        $this->assertStringNotContainsString('outputType = "ID"', $schema->getTable('products')->getColumn('user_id')->getComment());
+        $this->assertStringNotContainsString("outputType: 'ID'", $schema->getTable('products')->getColumn('user_id')->getComment());
 
         $this->assertSame('products', $graphqlField->then()->getDbalTable()->getName());
+    }
+
+    public function testExistingFieldAttributeIsKept()
+    {
+        $schema = new Schema();
+        $fluid = new TdbmFluidSchema($schema);
+
+        $columnOptions = $fluid->table('posts')->column('foo')->integer()
+            ->addAttribute('TheCodingMachine\\GraphQLite\\Annotations\\Field', ['name' => 'custom']);
+        $columnOptions->graphqlField();
+
+        $this->assertSame("\n#[TheCodingMachine\\GraphQLite\\Annotations\\Field(name: 'custom')]", $schema->getTable('posts')->getColumn('foo')->getComment());
+    }
+
+    public function testAddAndRemoveAttribute()
+    {
+        $schema = new Schema();
+        $fluid = new TdbmFluidSchema($schema);
+
+        $graphqlOptions = $fluid->table('posts')->column('foo')->integer()->graphqlField();
+        $graphqlOptions->addAttribute('Foo', ['bar' => true]);
+        $this->assertStringContainsString('#[Foo(bar: true)]', $schema->getTable('posts')->getColumn('foo')->getComment());
+
+        $graphqlOptions->removeAttribute('Foo');
+        $this->assertStringNotContainsString('#[Foo', $schema->getTable('posts')->getColumn('foo')->getComment());
     }
 }

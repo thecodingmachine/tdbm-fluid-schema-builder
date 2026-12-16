@@ -5,14 +5,15 @@ namespace TheCodingMachine\FluidSchema;
 
 
 use function addslashes;
-use function array_map;
 use function implode;
 use function is_array;
 use function is_numeric;
 use function is_string;
 use function str_replace;
-use function var_export;
 
+/**
+ * @deprecated
+ */
 class DoctrineAnnotationDumper
 {
     /**
