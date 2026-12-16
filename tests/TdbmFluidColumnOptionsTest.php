@@ -33,18 +33,19 @@ class TdbmFluidColumnOptionsTest extends TestCase
 
         $columnOptions->autoIncrement();
         $this->assertSame(true, $dbalColumn->getAutoincrement());
+        $this->assertStringContainsString('#[Autoincrement]', $dbalColumn->getComment());
 
         $columnOptions->default(42);
         $this->assertSame(42, $dbalColumn->getDefault());
 
         $columnOptions->protectedGetter();
-        $this->assertStringContainsString('@TheCodingMachine\\TDBM\\Utils\\Annotation\\ProtectedGetter', $dbalColumn->getComment());
+        $this->assertStringContainsString('#[TheCodingMachine\\TDBM\\Utils\\Attribute\\ProtectedGetter]', $dbalColumn->getComment());
 
         $columnOptions->protectedSetter();
-        $this->assertStringContainsString('@TheCodingMachine\\TDBM\\Utils\\Annotation\\ProtectedSetter', $dbalColumn->getComment());
+        $this->assertStringContainsString('#[TheCodingMachine\\TDBM\\Utils\\Attribute\\ProtectedSetter]', $dbalColumn->getComment());
 
         $columnOptions->protectedOneToMany();
-        $this->assertStringContainsString('@TheCodingMachine\\TDBM\\Utils\\Annotation\\ProtectedOneToMany', $dbalColumn->getComment());
+        $this->assertStringContainsString('#[TheCodingMachine\\TDBM\\Utils\\Attribute\\ProtectedOneToMany]', $dbalColumn->getComment());
 
         $this->assertSame($posts, $columnOptions->then());
 
@@ -75,5 +76,24 @@ class TdbmFluidColumnOptionsTest extends TestCase
 
         $this->assertNotNull($schema->getTable('posts')->getPrimaryKey());
         $this->assertTrue($schema->getTable('posts')->hasIndex('pkname'));
+    }
+
+    public function testAddAndRemoveAttribute()
+    {
+        $schema = new Schema();
+        $fluid = new TdbmFluidSchema($schema);
+
+        $columnOptions = $fluid->table('posts')->column('foo')->integer();
+        $dbalColumn = $schema->getTable('posts')->getColumn('foo');
+
+        $columnOptions->addAttribute('Foo', ['name' => 'bar']);
+        $columnOptions->addAttribute('Baz');
+        $this->assertSame("\n#[Foo(name: 'bar')]\n#[Baz]", $dbalColumn->getComment());
+
+        $columnOptions->addAttribute('Foo', ['name' => 'baz']);
+        $this->assertSame("\n#[Baz]\n#[Foo(name: 'baz')]", $dbalColumn->getComment());
+
+        $columnOptions->removeAttribute('Foo');
+        $this->assertSame("\n#[Baz]", $dbalColumn->getComment());
     }
 }

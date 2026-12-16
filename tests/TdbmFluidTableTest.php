@@ -208,6 +208,25 @@ class TdbmFluidTableTest extends TestCase
         $this->assertSame(['id'], $fk->getLocalColumns());
     }
 
+    public function testAddAndRemoveAttribute()
+    {
+        $schema = new Schema();
+        $fluid = new TdbmFluidSchema($schema);
+
+        $posts = $fluid->table('posts');
+
+        $posts->addAttribute('AddInterface', ['name' => 'Foo\\Bar'], false);
+        $posts->addAttribute('AddInterface', ['name' => 'Foo\\Bar2'], false);
+        $posts->addAttribute('Bean', ['name' => 'Article']);
+
+        $this->assertSame("\n#[AddInterface(name: 'Foo\\\\Bar')]\n#[AddInterface(name: 'Foo\\\\Bar2')]\n#[Bean(name: 'Article')]", $schema->getTable('posts')->getOptions()['comment']);
+
+        $posts->addAttribute('Bean', ['name' => 'Post']);
+        $posts->removeAttribute('AddInterface');
+
+        $this->assertSame("\n#[Bean(name: 'Post')]", $schema->getTable('posts')->getOptions()['comment']);
+    }
+
     public function testGetDbalTable()
     {
         $schema = new Schema();

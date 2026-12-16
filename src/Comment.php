@@ -20,6 +20,9 @@ class Comment
         $this->comment = $comment;
     }
 
+    /**
+     * @deprecated
+     */
     public function removeAnnotation(string $annotation): self
     {
         $annotation = ltrim($annotation, '@');
@@ -40,6 +43,29 @@ class Comment
         return $this;
     }
 
+    public function removeAttribute(string $attribute): self
+    {
+        $attribute = trim($attribute, '#[]');
+        $commentLines = explode("\n", $this->comment);
+        $newLines = [];
+
+        foreach ($commentLines as $commentLine) {
+            if (strpos($commentLine, '#[') === 0) {
+                $newCommentLine = substr($commentLine, 2);
+                $attributeName = strtok($newCommentLine, " \t(\n]");
+                if ($attributeName === $attribute) {
+                    continue;
+                }
+            }
+            $newLines[] = $commentLine;
+        }
+        $this->comment = implode("\n", $newLines);
+        return $this;
+    }
+
+    /**
+     * @deprecated
+     */
     public function hasAnnotation(string $annotation): bool
     {
         $annotation = ltrim($annotation, '@');
@@ -57,7 +83,25 @@ class Comment
         return false;
     }
 
+    public function hasAttribute(string $attribute): bool
+    {
+        $attribute = trim($attribute, '#[]');
+        $commentLines = explode("\n", $this->comment);
+
+        foreach ($commentLines as $commentLine) {
+            if (strpos($commentLine, '#[') === 0) {
+                $newCommentLine = substr($commentLine, 2);
+                $attributeName = strtok($newCommentLine, " \t(\n]");
+                if ($attributeName === $attribute) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /**
+     * @deprecated
      * @param string $annotation
      * @param mixed $content
      * @param bool $replaceExisting
@@ -75,6 +119,27 @@ class Comment
             $content = DoctrineAnnotationDumper::exportValues($content);
         }
         $this->comment .= "\n@".$annotation.$content;
+        return $this;
+    }
+
+    /**
+     * @param string $attribute
+     * @param mixed $content
+     * @param bool $replaceExisting
+     * @return Comment
+     */
+    public function addAttribute(string $attribute, $content = null, bool $replaceExisting = true, bool $explicitNull = false): self
+    {
+        if ($replaceExisting === true) {
+            $this->removeAttribute($attribute);
+        }
+        $attribute = trim($attribute, '#[]');
+        if ($explicitNull === true && $content === null) {
+            $content = '(null)';
+        } else {
+            $content = DoctrineAttributeDumper::exportValues($content);
+        }
+        $this->comment .= "\n#[".$attribute.$content."]";
         return $this;
     }
 
